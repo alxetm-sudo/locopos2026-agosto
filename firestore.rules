@@ -1,0 +1,86 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data;
+    }
+    
+    function hasRole(role) {
+      return isAuthenticated() && getUserData().rol == role;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && (
+        getUserData().rol == 'admin' || 
+        (request.auth.token.email == "alxetm4@gmail.com" && request.auth.token.email_verified == true)
+      );
+    }
+
+    // Rules for Global Config
+    match /config/global {
+      allow read: if true; // Permitir lectura pública para configuración inicial si es necesario
+      allow write: if isAdmin();
+    }
+
+    // Rules for Usuarios
+    match /usuarios/{userId} {
+      // Permitir lectura pública para poder encontrar el email asociado a un username durante el login
+      allow read: if true; 
+      allow create: if true; // Permitir creación inicial para usuario maestro
+      allow update: if isAuthenticated() && (isOwner(userId) || isAdmin());
+      allow delete: if isAdmin();
+    }
+
+    // Rules for Sedes
+    match /sedes/{sedeId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+      
+      // Subcollections
+      match /mesas/{mesaId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated();
+      }
+      
+      match /productos/{productoId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+
+      match /gruposModificadores/{grupoId} {
+        allow read: if isAuthenticated();
+        allow write: if isAdmin();
+      }
+      
+      match /pedidos/{pedidoId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated();
+      }
+
+      match /gastos/{gastoId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated();
+      }
+
+      match /ingresosExtras/{ingresoId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated();
+      }
+
+      match /ventasHelados/{ventaId} {
+        allow read: if isAuthenticated();
+        allow write: if isAuthenticated();
+      }
+    }
+  }
+}

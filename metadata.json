@@ -1,0 +1,5 @@
+{
+  "name": "LOCOALITASPOS",
+  "description": "Sistema de Punto de Venta (POS) multi-sede, multi-usuario con gestión de mesas, monitor de cocina y control en tiempo real.",
+  "requestFramePermissions": []
+}

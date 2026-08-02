@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "GlobalConfig": {
+      "title": "Configuración Global",
+      "description": "Configuración que aplica a todo el sistema",
+      "type": "object",
+      "properties": {
+        "logoUrl": { "type": "string", "description": "URL del logo del negocio" }
+      }
+    },
+    "Sede": {
+      "title": "Sede",
+      "description": "Ubicación física del negocio",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string", "description": "Nombre de la sede" },
+        "direccion": { "type": "string", "description": "Dirección física" },
+        "creadoEn": { "type": "string", "format": "date-time" }
+      },
+      "required": ["nombre"]
+    },
+    "Mesa": {
+      "title": "Mesa",
+      "description": "Mesa física en una sede",
+      "type": "object",
+      "properties": {
+        "numero": { "type": "string", "description": "Número o nombre de la mesa" },
+        "estado": { "type": "string", "enum": ["libre", "ocupada", "reservada"], "description": "Estado actual" },
+        "sedeId": { "type": "string", "description": "ID de la sede a la que pertenece" }
+      },
+      "required": ["numero", "estado", "sedeId"]
+    },
+    "Producto": {
+      "title": "Producto",
+      "description": "Ítem del menú",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "precio": { "type": "number" },
+        "categoria": { "type": "string" },
+        "sedeId": { "type": "string" },
+        "imagenUrl": { "type": "string", "description": "URL de la imagen del producto" }
+      },
+      "required": ["nombre", "precio", "sedeId"]
+    },
+    "Pedido": {
+      "title": "Pedido",
+      "description": "Orden de venta",
+      "type": "object",
+      "properties": {
+        "mesaId": { "type": "string" },
+        "items": { "type": "array", "items": { "type": "object" } },
+        "total": { "type": "number" },
+        "estado": { "type": "string", "enum": ["pendiente", "en_cocina", "listo", "pagado", "cancelado"] },
+        "sedeId": { "type": "string" },
+        "creadoEn": { "type": "string", "format": "date-time" },
+        "usuarioId": { "type": "string" }
+      },
+      "required": ["mesaId", "items", "total", "estado", "sedeId"]
+    },
+    "Usuario": {
+      "title": "Usuario",
+      "description": "Perfil de usuario",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "email": { "type": "string" },
+        "rol": { "type": "string", "enum": ["admin", "mesero", "cocina"] },
+        "sedeId": { "type": "string", "description": "Sede asignada" }
+      },
+      "required": ["nombre", "email", "rol"]
+    },
+    "ModificadorOpcion": {
+      "title": "Opción de Modificador",
+      "type": "object",
+      "properties": {
+        "nombre": { "type": "string" },
+        "precio": { "type": "number" }
+      },
+      "required": ["nombre", "precio"]
+    },
+    "GrupoModificador": {
+      "title": "Grupo de Modificadores",
+      "description": "Conjunto de opciones para personalizar un producto",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "nombre": { "type": "string" },
+        "minimo": { "type": "number" },
+        "maximo": { "type": "number" },
+        "opciones": { 
+          "type": "array", 
+          "items": { "$ref": "ModificadorOpcion" } 
+        }
+      },
+      "required": ["nombre", "minimo", "maximo", "opciones"]
+    },
+    "Gasto": {
+      "title": "Gasto",
+      "description": "Registro de gasto del negocio",
+      "type": "object",
+      "properties": {
+        "concepto": { "type": "string" },
+        "monto": { "type": "number" },
+        "fecha": { "type": "string", "format": "date-time" },
+        "sedeId": { "type": "string" },
+        "usuarioId": { "type": "string" },
+        "categoria": { "type": "string" }
+      },
+      "required": ["concepto", "monto", "fecha", "sedeId", "usuarioId"]
+    },
+    "IngresoExtra": {
+      "title": "Ingreso Extra",
+      "description": "Registro de ingreso discriminado por tipo",
+      "type": "object",
+      "properties": {
+        "concepto": { "type": "string" },
+        "monto": { "type": "number" },
+        "tipo": { "type": "string", "enum": ["efectivo", "consignacion"] },
+        "fecha": { "type": "string", "format": "date-time" },
+        "sedeId": { "type": "string" },
+        "usuarioId": { "type": "string" }
+      },
+      "required": ["concepto", "monto", "tipo", "fecha", "sedeId", "usuarioId"]
+    },
+    "VentaHelado": {
+      "title": "Venta de Helado",
+      "description": "Registro independiente de venta de helados",
+      "type": "object",
+      "properties": {
+        "monto": { "type": "number" },
+        "fecha": { "type": "string", "format": "date-time" },
+        "sedeId": { "type": "string" },
+        "usuarioId": { "type": "string" },
+        "notas": { "type": "string" }
+      },
+      "required": ["monto", "fecha", "sedeId", "usuarioId"]
+    }
+  },
+  "firestore": {
+    "/sedes/{sedeId}": { "schema": "Sede", "description": "Colección de sedes" },
+    "/sedes/{sedeId}/mesas/{mesaId}": { "schema": "Mesa", "description": "Mesas por sede" },
+    "/sedes/{sedeId}/productos/{productoId}": { "schema": "Producto", "description": "Productos por sede" },
+    "/sedes/{sedeId}/gruposModificadores/{grupoId}": { "schema": "GrupoModificador", "description": "Grupos de modificadores globales por sede" },
+    "/sedes/{sedeId}/pedidos/{pedidoId}": { "schema": "Pedido", "description": "Pedidos por sede" },
+    "/sedes/{sedeId}/gastos/{gastoId}": { "schema": "Gasto", "description": "Gastos por sede" },
+    "/sedes/{sedeId}/ingresosExtras/{ingresoId}": { "schema": "IngresoExtra", "description": "Ingresos extras por sede" },
+    "/sedes/{sedeId}/ventasHelados/{ventaId}": { "schema": "VentaHelado", "description": "Ventas de helados por sede" },
+    "/usuarios/{userId}": { "schema": "Usuario", "description": "Perfiles de usuario" },
+    "/config/global": { "schema": "GlobalConfig", "description": "Configuración global del sistema" }
+  }
+}
